@@ -1,6 +1,7 @@
 .menu-container {
   position: relative;
   width: 800px;
+  max-width: 1000px;
   height: 600px;
   display: flex;
   align-items: center;
@@ -237,4 +238,106 @@
   font-size: 9px;
   padding: 10px 16px;
   width: 100%;
+}
+
+/* ========== MOBILE BREAKPOINTS ========== */
+
+@media (max-width: 800px) {
+  .menu-container {
+    aspect-ratio: auto;
+    min-height: 100dvh;
+    min-height: 100vh;
+    border-radius: 0;
+    box-shadow: none;
+     width: 100%;    /* override 800px on small screens */
+    max-width: 100vw;
+  }
+
+  .menu-card {
+    padding: 24px 20px;
+    gap: 18px;
+    max-width: 92%;
+    border-width: 3px;
+  }
+
+  .game-main-title {
+    font-size: 14px;
+  }
+
+  .game-subtitle {
+    font-size: 6px;
+  }
+
+  .vs-tag {
+    font-size: 6px;
+  }
+
+  .pixel-ball {
+    width: 12px;
+    height: 12px;
+  }
+
+  .menu-pixel-btn {
+    font-size: 8px;
+    padding: 11px 14px;
+    border-width: 2px;
+  }
+
+  .menu-buttons-list {
+    gap: 10px;
+  }
+
+  .menu-footer-hint {
+    font-size: 6px;
+  }
+
+  .menu-deco-tree {
+    width: 32px;
+    height: 32px;
+  }
+
+  .tree-1 { top: 20px; left: 16px; }
+  .tree-2 { top: 28px; right: 20px; }
+  .tree-3 { bottom: 20px; left: 20px; }
+  .tree-4 { bottom: 24px; right: 16px; }
+
+  /* Options modal mobile */
+  .options-card {
+    padding: 20px 18px;
+    gap: 14px;
+    border-width: 3px;
+  }
+
+  .options-title {
+    font-size: 10px;
+  }
+
+  .setting-label {
+    font-size: 7px;
+  }
+
+  .toggle-sfx-btn {
+    font-size: 7px;
+    padding: 6px 10px;
+  }
+
+  .options-hint {
+    font-size: 6px;
+  }
+
+  .btn-close-options {
+    font-size: 7px;
+    padding: 8px 12px;
+  }
+}
+
+@media (max-width: 400px) {
+  .game-main-title {
+    font-size: 11px;
+  }
+
+  .menu-pixel-btn {
+    font-size: 7px;
+    padding: 10px 10px;
+  }
 }

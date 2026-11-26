@@ -2,9 +2,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   width: 100%;
   max-width: 800px;
+  padding: 4px;
+  max-height: 100dvh;
+  max-height: 100vh;
+  overflow: auto;
 }
 
 .game-header {
@@ -207,18 +211,22 @@
   to { transform: scale(1.1); }
 }
 
+/* --- RESPONSIVE CANVAS CONTAINER --- */
 .game-container {
   position: relative;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
   border-radius: 4px;
   overflow: hidden;
   line-height: 0;
-  width: 800px;
-  height: 600px;
+  width: 100%;
+  max-width: 800px;
+  aspect-ratio: 4 / 3;
 }
 
 .game-canvas {
   display: block;
+  width: 100%;
+  height: 100%;
   image-rendering: -moz-crisp-edges;
   image-rendering: -webkit-crisp-edges;
   image-rendering: pixelated;
@@ -244,6 +252,7 @@
   transition: opacity 0.2s ease;
   text-align: center;
   padding: 20px;
+  overflow-y: auto;
 }
 
 .win-overlay.active {
@@ -332,4 +341,109 @@
 
 .btn-menu-exit:hover {
   background: #64748b;
+}
+
+/* ========== MOBILE BREAKPOINTS ========== */
+
+@media (max-width: 600px) {
+  .game-wrapper {
+    gap: 4px;
+    padding: 2px;
+  }
+
+  .game-header {
+    padding: 6px 8px;
+    gap: 6px;
+    border-width: 2px;
+    justify-content: center;
+  }
+
+  .header-left, .header-right {
+    gap: 4px;
+  }
+
+  .game-title {
+    font-size: 6px;
+  }
+
+  .pixel-btn {
+    font-size: 6px;
+    padding: 5px 6px;
+    border-width: 1px;
+  }
+
+  .status-pill {
+    font-size: 6px;
+    padding: 4px 6px;
+  }
+
+  .solo-hud {
+    gap: 4px;
+  }
+
+  .players-hud {
+    gap: 4px;
+  }
+
+  .player-card {
+    font-size: 5px;
+    padding: 4px 6px;
+    gap: 3px;
+  }
+
+  .vs-text {
+    font-size: 6px;
+  }
+
+  .turn-label {
+    font-size: 5px;
+  }
+
+  /* Win overlay mobile */
+  .win-overlay {
+    padding: 14px;
+    gap: 8px;
+  }
+
+  .trophy {
+    font-size: 24px;
+  }
+
+  .win-title {
+    font-size: 10px;
+  }
+
+  .win-desc {
+    font-size: 7px;
+  }
+
+  .match-summary {
+    font-size: 6px;
+    padding: 6px 10px;
+  }
+
+  .play-again-btn {
+    font-size: 7px;
+    padding: 8px 12px;
+  }
+
+  .modal-buttons-row {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 400px) {
+  .game-title {
+    display: none;
+  }
+
+  .pixel-btn {
+    font-size: 5px;
+    padding: 4px 5px;
+  }
+
+  .player-card {
+    font-size: 4px;
+    padding: 3px 4px;
+  }
 }

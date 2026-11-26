@@ -5,16 +5,25 @@
   padding: 0;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  overflow: hidden;
+  height: 100%;
 }
 
 body {
   background-color: #ffffff;
-  min-height: 100vh;
+  min-height: 100dvh;
+  min-height: 100vh; /* fallback */
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: 'Press Start 2P', monospace;
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 #root {
@@ -22,5 +31,7 @@ body {
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 100vh;
+  height: 100dvh;
+  height: 100vh; /* fallback */
+  overflow: hidden;
 }
