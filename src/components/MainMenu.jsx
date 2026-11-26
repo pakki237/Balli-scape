@@ -1,6 +1,5 @@
+import React, { useState } from 'react';
 import { sound } from '../game/audio.js';
-
-const { useState } = window.React;
 
 export default function MainMenu({ onStartGame, soundEnabled, onToggleSound }) {
   const [showOptions, setShowOptions] = useState(false);
@@ -8,7 +7,6 @@ export default function MainMenu({ onStartGame, soundEnabled, onToggleSound }) {
   const handleSelect = (mode) => {
     sound.init();
     sound.playBounce();
-    sound.startBGM(); // Starts the loop!
     onStartGame(mode); // 'solo' or 'multi'
   };
 
@@ -33,7 +31,7 @@ export default function MainMenu({ onStartGame, soundEnabled, onToggleSound }) {
         <div className="title-section">
           <div className="ball-badge-row">
             <span className="pixel-ball blue-ball"></span>
-            
+            <span className="vs-tag">ESCAPE</span>
             <span className="pixel-ball red-ball"></span>
           </div>
           <h1 className="game-main-title">BALLI-SCAPE</h1>
@@ -68,7 +66,9 @@ export default function MainMenu({ onStartGame, soundEnabled, onToggleSound }) {
           </button>
         </div>
 
-        
+        <div className="menu-footer-hint">
+          AIM • PULL BACK • REACH FINISH
+        </div>
       </div>
 
       {/* Options Popup Modal */}

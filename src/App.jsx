@@ -1,8 +1,7 @@
+import React, { useState } from 'react';
 import MainMenu from './components/MainMenu.jsx';
 import GameCanvas from './components/GameCanvas.jsx';
 import { sound } from './game/audio.js';
-
-const { useState } = window.React;
 
 export default function App() {
   // Screen state: 'menu' | 'solo' | 'multi'
@@ -10,7 +9,7 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = useState(sound.enabled);
 
   const handleStartGame = (selectedMode) => {
-    setScreen(selectedMode); // 'solo' or 'multi'
+    setScreen(selectedMode);
   };
 
   const handleBackToMenu = () => {

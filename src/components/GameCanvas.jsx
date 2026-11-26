@@ -1,3 +1,4 @@
+import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { CANVAS_WIDTH, CANVAS_HEIGHT, LEVELS, PHYSICS } from '../game/constants.js';
 import {
   drawGrassBackground,
@@ -25,8 +26,6 @@ import {
   createPixelExplosion
 } from '../game/physics.js';
 import { sound } from '../game/audio.js';
-
-const { useRef, useEffect, useState, useCallback } = window.React;
 
 export default function GameCanvas({ mode = 'solo', onBackToMenu }) {
   const isMultiplayer = mode === 'multi';
