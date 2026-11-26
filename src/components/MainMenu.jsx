@@ -7,6 +7,7 @@ export default function MainMenu({ onStartGame, soundEnabled, onToggleSound }) {
   const handleSelect = (mode) => {
     sound.init();
     sound.playBounce();
+    sound.startBGM(); 
     onStartGame(mode); // 'solo' or 'multi'
   };
 
