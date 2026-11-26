@@ -1,0 +1,335 @@
+.game-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 800px;
+}
+
+.game-header {
+  width: 100%;
+  background: #11362b;
+  border: 3px solid #1e293b;
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.header-left, .header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.menu-home-btn {
+  background: #0d9bd8 !important;
+  border-color: #334155 !important;
+}
+
+.menu-home-btn:hover {
+  background: #64748b !important;
+}
+
+.game-title {
+  color: #facc15;
+  font-size: 9px;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.level-buttons {
+  display: flex;
+  gap: 4px;
+  margin-left: 4px;
+}
+
+.pixel-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 2px solid #334155;
+  padding: 6px 8px;
+  cursor: pointer;
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.4), inset 2px 2px 0 rgba(255, 255, 255, 0.15);
+  transition: transform 0.05s ease;
+}
+
+.pixel-btn:hover {
+  background: #334155;
+}
+
+.pixel-btn:active {
+  transform: translate(2px, 2px);
+}
+
+.pixel-btn.active-level {
+  background: #facc15;
+  color: #0f172a;
+  border-color: #b45309;
+}
+
+.pixel-btn.reset-btn {
+  background: #b91c1c;
+  border-color: #7f1d1d;
+  color: #ffffff;
+}
+
+/* Solo Player HUD */
+.solo-hud {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 2-Player Turn HUD */
+.players-hud {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.player-card {
+  background: #020617;
+  border: 2px solid #1e293b;
+  padding: 5px 8px;
+  font-size: 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 2px;
+  opacity: 0.65;
+  transition: all 0.15s ease;
+}
+
+.player-card.active-turn {
+  opacity: 1;
+  transform: scale(1.04);
+}
+
+.p1-card.active-turn {
+  border-color: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+}
+
+.p2-card.active-turn {
+  border-color: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+}
+
+.player-indicator {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid #ffffff;
+}
+
+.p1-dot { background: #38bdf8; }
+.p2-dot { background: #ef4444; }
+
+.player-name {
+  font-weight: bold;
+}
+
+.p1-card .player-name { color: #38bdf8; }
+.p2-card .player-name { color: #ef4444; }
+
+.player-stat {
+  color: #94a3b8;
+}
+
+.player-stat b {
+  color: #facc15;
+}
+
+.heart-badge {
+  color: #f43f5e;
+  font-size: 6px;
+  animation: pulse 1s infinite alternate;
+}
+
+.status-pill {
+  background: #020617;
+  border: 2px solid #1e293b;
+  padding: 5px 8px;
+  font-size: 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.heart-pill {
+  border-color: #881337;
+  color: #fb7185;
+}
+
+.heart-icon {
+  animation: pulse 1s infinite alternate;
+}
+
+.resets-label {
+  color: #f59e0b;
+}
+
+.resets-val {
+  color: #fef08a;
+}
+
+.vs-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+}
+
+.vs-text {
+  font-size: 8px;
+  color: #64748b;
+  font-weight: bold;
+}
+
+.turn-label {
+  font-size: 6px;
+  color: #facc15;
+  font-weight: bold;
+}
+
+@keyframes pulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.1); }
+}
+
+.game-container {
+  position: relative;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+  overflow: hidden;
+  line-height: 0;
+  width: 800px;
+  height: 600px;
+}
+
+.game-canvas {
+  display: block;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.win-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #facc15;
+  font-size: 13px;
+  z-index: 10;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  text-align: center;
+  padding: 20px;
+}
+
+.win-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.trophy {
+  font-size: 36px;
+  animation: bounce 1s infinite alternate;
+}
+
+@keyframes bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-8px); }
+}
+
+.win-title {
+  color: #facc15;
+  font-size: 14px;
+}
+
+.win-desc {
+  color: #cbd5e1;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.match-summary {
+  background: #020617;
+  border: 2px solid #1e293b;
+  padding: 8px 14px;
+  border-radius: 4px;
+  font-size: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.p1-color { color: #38bdf8; }
+.p2-color { color: #ef4444; }
+
+.modal-buttons-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.play-again-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  background: #16a34a;
+  color: #ffffff;
+  border: 3px solid #14532d;
+  padding: 10px 16px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #000;
+}
+
+.play-again-btn:hover {
+  background: #22c55e;
+}
+
+.play-again-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000;
+}
+
+.btn-next-stage {
+  background: #0284c7;
+  border-color: #0369a1;
+}
+
+.btn-next-stage:hover {
+  background: #38bdf8;
+}
+
+.btn-menu-exit {
+  background: #475569;
+  border-color: #334155;
+}
+
+.btn-menu-exit:hover {
+  background: #64748b;
+}

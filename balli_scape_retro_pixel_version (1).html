@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BALLI-SCAPE: Pixel Edition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Retro Pixel Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Press Start 2P', monospace;
+            user-select: none;
+            -webkit-user-select: none;
+            background-color: #0b0f19;
+        }
+        
+        /* Ensure crisp pixelated rendering across all browsers */
+        canvas {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            touch-action: none;
+        }
+
+        .pixel-btn {
+            position: relative;
+            box-shadow: inset -4px -4px 0px 0px #1a1a2e, inset 4px 4px 0px 0px #ffffff40;
+            transition: transform 0.05s;
+        }
+
+        .pixel-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: inset 2px 2px 0px 0px #1a1a2e;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center justify-center p-3 sm:p-5 overflow-x-hidden">
+
+    <!-- Arcade Cabinet Wrapper -->
+    <div class="w-full max-w-4xl flex flex-col items-center gap-3">
+        
+        <!-- Arcade Header -->
+        <header class="w-full bg-slate-900 border-4 border-slate-700 p-3 sm:p-4 rounded-none flex flex-wrap items-center justify-between gap-3 shadow-2xl">
+            <div>
+                <h1 class="text-lg sm:text-2xl text-yellow-400 tracking-wider font-extrabold drop-shadow-[2px_2px_0_#000]">
+                    BALLI-SCAPE
+                </h1>
+                <p class="text-[9px] sm:text-[10px] text-teal-400 mt-1">★ 2D RETRO PIXEL EDITION ★</p>
+            </div>
+
+            <!-- Arcade Score / Resets & Controls -->
+            <div class="flex items-center gap-3 text-xs">
+                <div class="bg-slate-950 border-2 border-slate-700 px-3 py-2 flex items-center gap-2">
+                    <span class="text-rose-400 text-[10px]">RESETS:</span>
+                    <span id="death-count" class="text-yellow-300 font-bold">0</span>
+                </div>
+
+                <!-- Sound Mute Button -->
+                <button id="sound-btn" class="pixel-btn bg-slate-800 hover:bg-slate-700 text-yellow-400 border-2 border-slate-600 px-3 py-2 text-[10px] flex items-center gap-1.5">
+                    <span id="sound-icon">🔊</span>
+                    <span id="sound-text">SFX: ON</span>
+                </button>
+
+                <!-- Reset Ball Button -->
+                <button id="reset-btn" class="pixel-btn bg-rose-700 hover:bg-rose-600 text-white border-2 border-rose-900 px-3 py-2 text-[10px]">
+                    RESET ↺
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Screen Container -->
+        <main class="relative w-full bg-slate-900 border-4 border-slate-700 p-3 flex flex-col md:flex-row gap-4">
+            
+            <!-- Canvas Frame -->
+            <div class="relative flex-1 bg-black border-4 border-slate-800 flex justify-center items-center min-h-[420px] sm:min-h-[500px]">
+                <canvas id="gameCanvas" width="800" height="600" class="w-full h-full block cursor-crosshair"></canvas>
+
+                <!-- Level Overlay Header -->
+                <div class="absolute top-2 left-2 bg-slate-950/90 border-2 border-slate-700 px-2.5 py-1 text-[9px] text-teal-300">
+                    STAGE 1: THE PIXEL MAZE
+                </div>
+
+                <!-- Win Modal Overlay -->
+                <div id="win-modal" class="hidden absolute inset-0 bg-black/90 flex flex-col items-center justify-center p-6 text-center z-20">
+                    <div class="border-4 border-yellow-400 bg-slate-900 p-6 max-w-sm w-full flex flex-col items-center gap-4 shadow-2xl">
+                        <div class="text-4xl animate-bounce">🏆</div>
+                        <h2 class="text-lg text-yellow-400 leading-relaxed">STAGE CLEAR!</h2>
+                        <p class="text-[10px] text-slate-300 leading-normal">YOU ESCAPED THE MAZE SAFELY!</p>
+                        <button id="next-level-btn" class="pixel-btn bg-emerald-600 hover:bg-emerald-500 text-white border-2 border-emerald-900 px-4 py-3 text-[10px] mt-2">
+                            PLAY AGAIN 🎮
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar / Control Panel -->
+            <div class="w-full md:w-56 bg-slate-950 border-4 border-slate-800 p-3 flex flex-col justify-between gap-4">
+                
+                <!-- Retro Power Meter -->
+                <div>
+                    <div class="flex justify-between items-center mb-2 text-[9px]">
+                        <span class="text-slate-400">POWER</span>
+                        <span id="power-text" class="text-yellow-400 font-bold">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-900 h-5 border-2 border-slate-700 p-0.5 relative">
+                        <div id="power-bar" class="h-full bg-gradient-to-r from-emerald-500 via-yellow-400 to-rose-500 w-0 transition-all duration-75"></div>
+                    </div>
+                </div>
+
+                <!-- Instructions Block -->
+                <div class="space-y-2 text-[9px] text-slate-300 border-t-2 border-slate-800 pt-3 leading-relaxed">
+                    <p class="text-yellow-400 font-bold">HOW TO PLAY:</p>
+                    <p>1. <span class="text-teal-300">LEFT or RIGHT CLICK</span> and drag back from ball to aim.</p>
+                    <p>2. <span class="text-emerald-400">BOUNCE</span> off walls to turn corners.</p>
+                    <p>3. <span class="text-rose-400">AVOID</span> red wall spikes!</p>
+                    <p>4. Reach the <span class="text-white font-bold bg-slate-800 px-1">CHECKERED</span> finish line!</p>
+                </div>
+
+                <!-- Footer Tips -->
+                <div class="border-t-2 border-slate-800 pt-2 text-[8px] text-slate-400 text-center leading-normal">
+                    BALLI-SCAPE RETRO<br>
+                    <span class="text-teal-400">COMPETITION DEMO</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Retro Game Engine Script -->
+    <script>
+        // Set Canvas & Context
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+
+        // UI References
+        const powerBar = document.getElementById('power-bar');
+        const powerText = document.getElementById('power-text');
+        const deathCountEl = document.getElementById('death-count');
+        const winModal = document.getElementById('win-modal');
+        const resetBtn = document.getElementById('reset-btn');
+        const nextLevelBtn = document.getElementById('next-level-btn');
+        const soundBtn = document.getElementById('sound-btn');
+        const soundIcon = document.getElementById('sound-icon');
+        const soundText = document.getElementById('sound-text');
+
+        // Game State Variables
+        let deaths = 0;
+        let isDragging = false;
+        let dragStart = { x: 0, y: 0 };
+        let dragCurrent = { x: 0, y: 0 };
+        let powerPercent = 0;
+        const maxDragDistance = 140;
+        let soundEnabled = true;
+        let particles = [];
+
+        // ----------------------------------------------------
+        // Web Audio API Synthesizer (8-Bit Sound Effects)
+        // ----------------------------------------------------
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'bounce') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(240, now);
+                osc.frequency.exponentialRampToValueAtTime(110, now + 0.08);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.08);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            } 
+            else if (type === 'shoot') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.exponentialRampToValueAtTime(650, now + 0.15);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.15);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            }
+            else if (type === 'death') {
+                const bufferSize = audioCtx.sampleRate * 0.25;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const output = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    output[i] = Math.random() * 2 - 1;
+                }
+                const whiteNoise = audioCtx.createBufferSource();
+                whiteNoise.buffer = buffer;
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(800, now);
+                filter.frequency.linearRampToValueAtTime(50, now + 0.25);
+
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.25);
+
+                whiteNoise.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                whiteNoise.start(now);
+                whiteNoise.stop(now + 0.25);
+            }
+            else if (type === 'win') {
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+                    gain.gain.setValueAtTime(0.15, now + idx * 0.1);
+                    gain.gain.linearRampToValueAtTime(0.01, now + idx * 0.1 + 0.2);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + idx * 0.1);
+                    osc.stop(now + idx * 0.1 + 0.2);
+                });
+            }
+            else if (type === 'click') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(800, now);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.03);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.03);
+            }
+        }
+
+        soundBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            if (soundEnabled) {
+                soundIcon.innerText = '🔊';
+                soundText.innerText = 'SFX: ON';
+                playSound('click');
+            } else {
+                soundIcon.innerText = '🔇';
+                soundText.innerText = 'SFX: OFF';
+            }
+        });
+
+        // ----------------------------------------------------
+        // Player & Level Configuration
+        // ----------------------------------------------------
+
+        const startPoint = { x: 120, y: 500 };
+        const player = {
+            x: startPoint.x,
+            y: startPoint.y,
+            radius: 12,
+            vx: 0,
+            vy: 0,
+            friction: 0.98,
+            minSpeed: 0.06,
+            isMoving: false,
+            color: '#38bdf8'
+        };
+
+        const startZone = {
+            x: 60,
+            y: 450,
+            width: 120,
+            height: 100
+        };
+
+        const finishZone = {
+            x: 660,
+            y: 350,
+            width: 100,
+            height: 120
+        };
+
+        const innerWalls = [
+            // Left Outer Wall
+            { x: 40, y: 30, width: 20, height: 540 },
+            // Bottom Wall
+            { x: 40, y: 550, width: 160, height: 20 },
+            // Left Inner Wall
+            { x: 180, y: 170, width: 20, height: 400 },
+            // Top Outer Wall
+            { x: 40, y: 30, width: 540, height: 20 },
+            // Upper Horizontal Inner Wall
+            { x: 180, y: 170, width: 240, height: 20 },
+            // Mid Vertical Drop Right Wall
+            { x: 560, y: 30, width: 20, height: 320 },
+            // Mid Vertical Left Wall
+            { x: 400, y: 190, width: 20, height: 290 },
+            // Finish Corridor Top Wall
+            { x: 570, y: 330, width: 200, height: 20 },
+            // Finish Corridor Bottom Wall
+            { x: 400, y: 470, width: 380, height: 20 },
+            // Finish Back Wall
+            { x: 760, y: 330, width: 20, height: 160 }
+        ];
+
+        const spikeHazards = [
+            { x: 60, y: 330, dir: 'right', count: 4 },
+            { x: 180, y: 250, dir: 'left', count: 4 },
+            { x: 60, y: 150, dir: 'right', count: 4 },
+            { x: 100, y: 50, dir: 'bottom', count: 5 },
+            { x: 260, y: 170, dir: 'top', count: 5 },
+            { x: 560, y: 210, dir: 'left', count: 4 },
+            { x: 420, y: 350, dir: 'right', count: 4 },
+            { x: 540, y: 470, dir: 'top', count: 6 }
+        ];
+
+        const treeLocations = [
+            { x: 120, y: 5 }, { x: 280, y: 5 }, { x: 440, y: 5 },
+            { x: 230, y: 230 }, { x: 310, y: 230 }, { x: 260, y: 340 }, { x: 330, y: 420 },
+            { x: 600, y: 100 }, { x: 680, y: 100 }, { x: 610, y: 230 }, { x: 690, y: 230 },
+            { x: 440, y: 500 }, { x: 520, y: 510 }, { x: 640, y: 510 }
+        ];
+
+        // ----------------------------------------------------
+        // Physics & Particles
+        // ----------------------------------------------------
+
+        function createPixelExplosion(x, y, color = '#f43f5e') {
+            for (let i = 0; i < 18; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 7,
+                    vy: (Math.random() - 0.5) * 7,
+                    size: Math.random() > 0.5 ? 4 : 6,
+                    color: color,
+                    life: 25
+                });
+            }
+        }
+
+        function updateParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
+                if (p.life <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+        }
+
+        function updatePhysics() {
+            if (!player.isMoving) return;
+
+            player.vx *= player.friction;
+            player.vy *= player.friction;
+
+            if (Math.abs(player.vx) < player.minSpeed && Math.abs(player.vy) < player.minSpeed) {
+                player.vx = 0;
+                player.vy = 0;
+                player.isMoving = false;
+            }
+
+            let nextX = player.x + player.vx;
+            let nextY = player.y + player.vy;
+
+            let bounced = false;
+
+            innerWalls.forEach(wall => {
+                // Horizontal bounce
+                if (
+                    nextX + player.radius > wall.x &&
+                    nextX - player.radius < wall.x + wall.width &&
+                    player.y + player.radius > wall.y &&
+                    player.y - player.radius < wall.y + wall.height
+                ) {
+                    player.vx = -player.vx * 0.78;
+                    nextX = player.x;
+                    bounced = true;
+                }
+
+                // Vertical bounce
+                if (
+                    player.x + player.radius > wall.x &&
+                    player.x - player.radius < wall.x + wall.width &&
+                    nextY + player.radius > wall.y &&
+                    nextY - player.radius < wall.y + wall.height
+                ) {
+                    player.vy = -player.vy * 0.78;
+                    nextY = player.y;
+                    bounced = true;
+                }
+            });
+
+            if (bounced) {
+                playSound('bounce');
+            }
+
+            player.x = nextX;
+            player.y = nextY;
+
+            checkSpikeCollisions();
+            checkFinishCollision();
+        }
+
+        function checkSpikeCollisions() {
+            const spikeSize = 16;
+            spikeHazards.forEach(group => {
+                for (let i = 0; i < group.count; i++) {
+                    let tipX = group.x;
+                    let tipY = group.y;
+
+                    if (group.dir === 'right') {
+                        tipX = group.x + 12;
+                        tipY = group.y + i * spikeSize + 8;
+                    } else if (group.dir === 'left') {
+                        tipX = group.x - 12;
+                        tipY = group.y + i * spikeSize + 8;
+                    } else if (group.dir === 'bottom') {
+                        tipX = group.x + i * spikeSize + 8;
+                        tipY = group.y + 12;
+                    } else if (group.dir === 'top') {
+                        tipX = group.x + i * spikeSize + 8;
+                        tipY = group.y - 12;
+                    }
+
+                    const dx = player.x - tipX;
+                    const dy = player.y - tipY;
+                    const dist = Math.hypot(dx, dy);
+
+                    if (dist < player.radius + 6) {
+                        createPixelExplosion(player.x, player.y, '#ef4444');
+                        playSound('death');
+                        resetPlayerToStart();
+                        break;
+                    }
+                }
+            });
+        }
+
+        function checkFinishCollision() {
+            if (
+                player.x + player.radius >= finishZone.x &&
+                player.x - player.radius <= finishZone.x + finishZone.width &&
+                player.y + player.radius >= finishZone.y &&
+                player.y - player.radius <= finishZone.y + finishZone.height
+            ) {
+                player.isMoving = false;
+                player.vx = 0;
+                player.vy = 0;
+                createPixelExplosion(player.x, player.y, '#facc15');
+                playSound('win');
+                winModal.classList.remove('hidden');
+            }
+        }
+
+        function resetPlayerToStart() {
+            deaths++;
+            deathCountEl.innerText = deaths;
+            player.x = startPoint.x;
+            player.y = startPoint.y;
+            player.vx = 0;
+            player.vy = 0;
+            player.isMoving = false;
+        }
+
+        // ----------------------------------------------------
+        // Normalized Input & Controls
+        // ----------------------------------------------------
+
+        function getCanvasCoordinates(e) {
+            const rect = canvas.getBoundingClientRect();
+            let clientX, clientY;
+
+            if (e.touches && e.touches.length > 0) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else if (e.changedTouches && e.changedTouches.length > 0) {
+                clientX = e.changedTouches[0].clientX;
+                clientY = e.changedTouches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        function handleStart(e) {
+            initAudio();
+            if (player.isMoving) return;
+
+            const pos = getCanvasCoordinates(e);
+            const dist = Math.hypot(pos.x - player.x, pos.y - player.y);
+
+            // Trigger drag if clicking near ball or anywhere while stationary
+            if (dist < player.radius * 4.5 || !player.isMoving) {
+                isDragging = true;
+                dragStart = { x: player.x, y: player.y };
+                dragCurrent = pos;
+                playSound('click');
+            }
+        }
+
+        function handleMove(e) {
+            if (!isDragging) return;
+            dragCurrent = getCanvasCoordinates(e);
+
+            const dx = dragStart.x - dragCurrent.x;
+            const dy = dragStart.y - dragCurrent.y;
+            const dist = Math.hypot(dx, dy);
+
+            powerPercent = Math.min(Math.round((dist / maxDragDistance) * 100), 100);
+            powerBar.style.width = `${powerPercent}%`;
+            powerText.innerText = `${powerPercent}%`;
+        }
+
+        function handleEnd() {
+            if (!isDragging) return;
+            isDragging = false;
+
+            const dx = dragStart.x - dragCurrent.x;
+            const dy = dragStart.y - dragCurrent.y;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist > 8) {
+                const launchPower = Math.min(dist, maxDragDistance) / 7.2;
+                const angle = Math.atan2(dy, dx);
+
+                player.vx = Math.cos(angle) * launchPower;
+                player.vy = Math.sin(angle) * launchPower;
+                player.isMoving = true;
+                playSound('shoot');
+            }
+
+            powerBar.style.width = '0%';
+            powerText.innerText = '0%';
+        }
+
+        // Prevent canvas right-click context menu
+        canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+        canvas.addEventListener('mousedown', handleStart);
+        window.addEventListener('mousemove', handleMove);
+        window.addEventListener('mouseup', handleEnd);
+
+        canvas.addEventListener('touchstart', (e) => {
+            handleStart(e);
+            e.preventDefault();
+        }, { passive: false });
+
+        window.addEventListener('touchmove', handleMove, { passive: false });
+        window.addEventListener('touchend', handleEnd);
+
+        resetBtn.addEventListener('click', () => {
+            playSound('click');
+            resetPlayerToStart();
+        });
+
+        nextLevelBtn.addEventListener('click', () => {
+            playSound('click');
+            winModal.classList.add('hidden');
+            resetPlayerToStart();
+        });
+
+        // ----------------------------------------------------
+        // Rendering Functions
+        // ----------------------------------------------------
+
+        function drawGrassBackground() {
+            ctx.fillStyle = '#14532d';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#166534';
+            for (let x = 0; x < canvas.width; x += 16) {
+                for (let y = 0; y < canvas.height; y += 16) {
+                    if ((x + y) % 32 === 0) {
+                        ctx.fillRect(x + 2, y + 2, 4, 4);
+                    }
+                }
+            }
+        }
+
+        function drawPixelTree(x, y) {
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(x + 10, y + 20, 8, 14);
+
+            ctx.fillStyle = '#15803d';
+            ctx.fillRect(x + 2, y + 8, 24, 14);
+            ctx.fillRect(x + 6, y + 2, 16, 8);
+
+            ctx.fillStyle = '#22c55e';
+            ctx.fillRect(x + 4, y + 4, 8, 6);
+        }
+
+        function drawTrackPath() {
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(60, 30, 120, 520);   // Vertical left corridor
+            ctx.fillRect(60, 30, 500, 140);   // Upper horizontal corridor
+            ctx.fillRect(400, 30, 160, 320);  // Mid drop corridor
+            ctx.fillRect(400, 330, 360, 140); // Finish corridor
+        }
+
+        function drawStartZone() {
+            ctx.fillStyle = '#ff3333';
+            ctx.fillRect(startZone.x, startZone.y, startZone.width, startZone.height);
+
+            ctx.strokeStyle = '#b91c1c';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(startZone.x, startZone.y, startZone.width, startZone.height);
+
+            ctx.fillStyle = '#000000';
+            ctx.font = '12px "Press Start 2P"';
+            ctx.textAlign = 'center';
+            ctx.fillText('START', startZone.x + startZone.width / 2, startZone.y + startZone.height / 2 + 4);
+        }
+
+        function drawCheckeredFinish() {
+            const tileSize = 16;
+            const cols = finishZone.width / tileSize;
+            const rows = finishZone.height / tileSize;
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const isBlack = (r + c) % 2 === 0;
+                    ctx.fillStyle = isBlack ? '#000000' : '#ffffff';
+                    ctx.fillRect(
+                        finishZone.x + c * tileSize,
+                        finishZone.y + r * tileSize,
+                        tileSize,
+                        tileSize
+                    );
+                }
+            }
+
+            // Yellow Highlight Border (Left entrance open)
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(finishZone.x, finishZone.y);
+            ctx.lineTo(finishZone.x + finishZone.width, finishZone.y);
+            ctx.lineTo(finishZone.x + finishZone.width, finishZone.y + finishZone.height);
+            ctx.lineTo(finishZone.x, finishZone.y + finishZone.height);
+            ctx.stroke();
+
+            ctx.fillStyle = '#facc15';
+            ctx.font = '10px "Press Start 2P"';
+            ctx.textAlign = 'center';
+            ctx.fillText('FINISH', finishZone.x + finishZone.width / 2, finishZone.y - 8);
+        }
+
+        function drawWalls() {
+            innerWalls.forEach(wall => {
+                ctx.fillStyle = '#64748b';
+                ctx.fillRect(wall.x, wall.y, wall.width, wall.height);
+
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(wall.x, wall.y, wall.width, wall.height);
+            });
+        }
+
+        function drawSpikes() {
+            ctx.fillStyle = '#ef4444';
+            ctx.strokeStyle = '#7f1d1d';
+            ctx.lineWidth = 2;
+
+            spikeHazards.forEach(group => {
+                const spikeSize = 16;
+                for (let i = 0; i < group.count; i++) {
+                    ctx.beginPath();
+                    let x = group.x;
+                    let y = group.y;
+
+                    if (group.dir === 'right') {
+                        y += i * spikeSize;
+                        ctx.moveTo(x, y);
+                        ctx.lineTo(x + spikeSize, y + spikeSize / 2);
+                        ctx.lineTo(x, y + spikeSize);
+                    } else if (group.dir === 'left') {
+                        y += i * spikeSize;
+                        ctx.moveTo(x, y);
+                        ctx.lineTo(x - spikeSize, y + spikeSize / 2);
+                        ctx.lineTo(x, y + spikeSize);
+                    } else if (group.dir === 'bottom') {
+                        x += i * spikeSize;
+                        ctx.moveTo(x, y);
+                        ctx.lineTo(x + spikeSize / 2, y + spikeSize);
+                        ctx.lineTo(x + spikeSize, y);
+                    } else if (group.dir === 'top') {
+                        x += i * spikeSize;
+                        ctx.moveTo(x, y);
+                        ctx.lineTo(x + spikeSize / 2, y - spikeSize);
+                        ctx.lineTo(x + spikeSize, y);
+                    }
+
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                }
+            });
+        }
+
+        function drawPlayer() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+            ctx.fillRect(player.x - 10, player.y + 8, 20, 6);
+
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+            ctx.fillStyle = player.color;
+            ctx.fill();
+
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(player.x - 5, player.y - 5, 4, 4);
+        }
+
+        function drawTrajectory() {
+            if (!isDragging) return;
+
+            const dx = dragStart.x - dragCurrent.x;
+            const dy = dragStart.y - dragCurrent.y;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist < 5) return;
+
+            // Rubber Band Line
+            ctx.beginPath();
+            ctx.moveTo(player.x, player.y);
+            ctx.lineTo(dragCurrent.x, dragCurrent.y);
+            ctx.strokeStyle = '#f43f5e';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Dotted Trajectory Line
+            const launchPower = Math.min(dist, maxDragDistance) / 7.2;
+            const angle = Math.atan2(dy, dx);
+            const pVx = Math.cos(angle) * launchPower;
+            const pVy = Math.sin(angle) * launchPower;
+
+            let simX = player.x;
+            let simY = player.y;
+
+            for (let i = 0; i < 14; i++) {
+                simX += pVx * 2;
+                simY += pVy * 2;
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(Math.round(simX) - 2, Math.round(simY) - 2, 4, 4);
+            }
+        }
+
+        function drawParticles() {
+            particles.forEach(p => {
+                ctx.fillStyle = p.color;
+                ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+            });
+        }
+
+        // ----------------------------------------------------
+        // Animation Loop
+        // ----------------------------------------------------
+
+        function gameLoop() {
+            updatePhysics();
+            updateParticles();
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            drawGrassBackground();
+            treeLocations.forEach(tree => drawPixelTree(tree.x, tree.y));
+            drawTrackPath();
+            drawStartZone();
+            drawCheckeredFinish();
+            drawWalls();
+            drawSpikes();
+            drawTrajectory();
+            drawParticles();
+            drawPlayer();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.onload = function() {
+            gameLoop();
+        };
+    </script>
+</body>
+</html>
